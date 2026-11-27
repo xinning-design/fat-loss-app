@@ -14,6 +14,40 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <!-- iPhone Apple Health / Fitness Shortcut Sync Guide Modal -->
+  <div id="fitnessSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-obsidian-600 bg-obsidian-900 p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between border-b border-obsidian-700 pb-3">
+        <h2 class="flex items-center gap-2 text-base font-bold text-white">
+          <i data-lucide="activity" class="h-5 w-5 text-emerald-400"></i>
+          <span>連結 iPhone「健康／健身」App 教學</span>
+        </h2>
+        <button id="closeFitnessSyncBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-obsidian-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs leading-relaxed text-slate-300">
+        <p class="rounded-xl border border-obsidian-700 bg-obsidian-950/70 p-3 text-slate-300">
+          因為 iPhone 瀏覽器基於隱私保護不能直接讀取 Apple 健康資料，但本頁面已內建<strong class="text-emerald-300">「網址參數自動匯入」</strong>功能，只要在 iPhone 內建的<strong>「捷徑」App</strong> 設一次，以後點一下捷徑就能自動把今日步數與運動消耗傳進來！
+        </p>
+        <ol class="list-decimal space-y-2 pl-5 text-slate-200">
+          <li>打開 iPhone 內建的 <strong>「捷徑 (Shortcuts)」</strong> App → 點右上角 <strong>「+」</strong> 新增捷徑（取名「同步減脂數據」）。</li>
+          <li>加入動作 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「步數」</strong> → 過濾條件選「開始日期是今天」→ 計算方式選「總和」。</li>
+          <li>（選用）再加一個 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「動態能量」</strong>（今日總運動消耗 kcal）。</li>
+          <li>加入動作 <strong>「URL」</strong>，貼上下方模板並把「步數／消耗」變數插進去，最後加一個 <strong>「打開 URL」</strong> 動作即完成！</li>
+        </ol>
+        <div class="rounded-xl border border-emerald-500/30 bg-obsidian-950 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-emerald-300">你的專屬同步網址模板</span>
+            <button id="copySyncUrlBtn" type="button" class="rounded-md bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30">複製模板</button>
+          </div>
+          <code id="syncUrlTemplateText" class="mt-1.5 block break-all font-mono text-[11px] text-sky-300"></code>
+        </div>
+        <p class="text-[11px] text-slate-400">💡 範例：網址帶入 <code>?steps=8500&amp;workout=Apple健身同步&amp;burn=320</code> 時，打開頁面會自動幫你填好 8,500 步並紀錄一筆 -320 kcal 運動！</p>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -406,7 +440,7 @@
         <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5 text-xs">
             <button type="button" data-drink-tab="custom" class="drink-tab-btn rounded-lg border border-sky-500/50 bg-sky-500/15 px-2.5 py-1 font-medium text-sky-300">我的常用飲料</button>
-            <button type="button" data-drink-tab="chains" class="drink-tab-btn rounded-lg border border-obsidian-700 bg-obsidian-800 px-2.5 py-1 font-medium text-slate-400 hover:text-slate-200">可不可／50嵐</button>
+            <button type="button" data-drink-tab="chains" class="drink-tab-btn rounded-lg border border-obsidian-700 bg-obsidian-800 px-2.5 py-1 font-medium text-slate-400 hover:text-slate-200">可不可／50嵐／迷客夏</button>
             <button type="button" data-drink-tab="default" class="drink-tab-btn rounded-lg border border-obsidian-700 bg-obsidian-800 px-2.5 py-1 font-medium text-slate-400 hover:text-slate-200">常見飲料參考</button>
           </div>
           <button id="toggleManualDrinkBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-obsidian-600 bg-obsidian-800 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:border-sky-500/50">
@@ -562,6 +596,58 @@
           </div>
           <div id="exerciseButtonsGrid" class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- NEW: Manual Exercise AI Calorie Estimator -->
+        <div class="mt-4 rounded-xl border border-amber-500/35 bg-obsidian-950/70 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+              <span>手動描述運動 → AI 估算消耗熱量</span>
+            </span>
+            <button id="copyAiExPromptBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20">複製 AI 算運動指令</button>
+          </div>
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input id="aiExQueryInput" type="text" placeholder="輸入你做的運動與時間（例：爬坡坡度12速度4.5走40分鐘、排球練球60分鐘、滑步機30分）" class="flex-1 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+            <button id="aiExCalcBtn" type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-obsidian-950 transition hover:bg-amber-300">
+              <i data-lucide="calculator" class="h-3.5 w-3.5"></i>
+              <span>AI 估算消耗</span>
+            </button>
+          </div>
+          <div id="aiExResultBox" class="mt-2.5 hidden rounded-xl border border-obsidian-700 bg-obsidian-900/90 p-3 text-xs"></div>
+        </div>
+
+        <!-- NEW: Daily Steps & Apple Fitness / Health App Sync Card -->
+        <div class="mt-4 rounded-xl border border-emerald-500/30 bg-obsidian-800/60 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-bold text-white">
+                <i data-lucide="footprints" class="h-4 w-4 text-emerald-400"></i>
+                <span>今日步數與健身 App 同步</span>
+              </div>
+              <p class="mt-0.5 text-[11px] text-slate-400">支援透過 iPhone「捷徑」一鍵匯入 Apple 健康／健身 App 的步數與運動消耗</p>
+            </div>
+            <button id="openFitnessSyncBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+              <i data-lucide="link" class="h-3.5 w-3.5"></i>
+              <span>連結 iPhone 健身 App</span>
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <input id="dailyStepsInput" type="number" min="0" step="100" placeholder="0" class="w-24 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-1.5 text-sm font-bold text-emerald-300 outline-none focus:border-emerald-500" />
+              <span class="text-xs text-slate-400">/ <span id="stepsGoalLabel">8,000</span> 步</span>
+              <span id="stepsPctBadge" class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">0%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-steps-delta="1000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+1,000 步</button>
+              <button type="button" data-steps-delta="2000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+2,000 步</button>
+              <button id="syncStepsBurnBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20">換算日常步行消耗</button>
+            </div>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-obsidian-900">
+            <div id="liveStepsBar" class="progress-bar-fill h-full rounded-full bg-emerald-400" style="width: 0%"></div>
           </div>
         </div>
 
@@ -1142,6 +1228,7 @@
         carbTarget: 150,
         fatTarget: 50,
         waterGoal: 2200,
+        stepsGoal: 8000,
         geminiApiKey: ''
       };
 
@@ -1165,6 +1252,12 @@
         { id: 'ch_50_latte3', brand: '50嵐', name: '50嵐 紅茶／重焙烏龍拿鐵 微糖大杯', kcal: 205, p: 6.0, c: 25.0, f: 8.5, waterMl: 610, baseKcal: 135, fullSugarG: 55, baseP: 6.0, baseC: 8.5, baseF: 8.5, vol: 720 },
         { id: 'ch_50_no1_3', brand: '50嵐', name: '50嵐 1號 四季春珍波椰 微糖大杯', kcal: 270, p: 1.0, c: 64.0, f: 1.0, waterMl: 600, baseKcal: 215, fullSugarG: 45, baseP: 1.0, baseC: 50, baseF: 1.0, vol: 720 },
         { id: 'ch_50_bobalatte3', brand: '50嵐', name: '50嵐 波霸紅茶拿鐵 微糖大杯', kcal: 465, p: 6.5, c: 88.0, f: 9.0, waterMl: 580, baseKcal: 395, fullSugarG: 55, baseP: 6.5, baseC: 71, baseF: 9.0, vol: 720 },
+        { id: 'ch_mk_tea0', brand: '迷客夏', name: '迷客夏 娜杯紅茶／輕纖蕎麥茶 無糖大杯', kcal: 0, p: 0, c: 0, f: 0, waterMl: 650, baseKcal: 0, fullSugarG: 39, baseP: 0, baseC: 0, baseF: 0, vol: 660 },
+        { id: 'ch_mk_dazheng3', brand: '迷客夏', name: '迷客夏 大正／伯爵紅茶拿鐵 微糖大杯', kcal: 155, p: 5.5, c: 19.0, f: 6.5, waterMl: 560, baseKcal: 105, fullSugarG: 44, baseP: 5.5, baseC: 6.5, baseF: 6.5, vol: 660 },
+        { id: 'ch_mk_nabei3', brand: '迷客夏', name: '迷客夏 娜杯紅茶拿鐵 微糖大杯', kcal: 165, p: 5.5, c: 21.0, f: 6.5, waterMl: 560, baseKcal: 105, fullSugarG: 49, baseP: 5.5, baseC: 6.5, baseF: 6.5, vol: 660 },
+        { id: 'ch_mk_oolong3', brand: '迷客夏', name: '迷客夏 琥珀烏龍拿鐵 微糖大杯', kcal: 145, p: 5.0, c: 18.0, f: 6.0, waterMl: 560, baseKcal: 95, fullSugarG: 42, baseP: 5.0, baseC: 6.0, baseF: 6.0, vol: 660 },
+        { id: 'ch_mk_barley3', brand: '迷客夏', name: '迷客夏 焙香大麥拿鐵 無咖啡因微糖', kcal: 130, p: 5.0, c: 15.0, f: 5.5, waterMl: 560, baseKcal: 90, fullSugarG: 32, baseP: 5.0, baseC: 5.5, baseF: 5.5, vol: 660 },
+        { id: 'ch_mk_orange3', brand: '迷客夏', name: '迷客夏 柳丁綠茶 微糖大杯', kcal: 190, p: 1.0, c: 45.0, f: 0.2, waterMl: 590, baseKcal: 140, fullSugarG: 40, baseP: 1.0, baseC: 33, baseF: 0.2, vol: 660 },
       ];
 
       const DRINK_BASES = {
@@ -1316,6 +1409,7 @@
           state.days[dateStr] = {
             weight: state.settings.startWeight,
             water: 0,
+            steps: 0,
             entries: [],
             checkedRules: {}
           };
@@ -1468,7 +1562,7 @@
           `【${formatDateSlash(state.activeDate)} 減脂飲食與運動結算回報】`,
           `⚖️ 當日體重：${day.weight || s.startWeight} kg（階段目標 ${s.stageWeight} kg，倒數 ${Math.max(0, daysLeft)} 天｜最終 ${s.ultimateWeight} kg）`,
           `🔄 ${cycle.title}`,
-          `💧 今日飲水：${day.water} / ${s.waterGoal} ml`,
+          `💧 今日飲水：${day.water} / ${s.waterGoal} ml｜👟 今日步數：${(day.steps || 0).toLocaleString()} / ${(s.stepsGoal || 8000).toLocaleString()} 步`,
           `🔥 運動消耗：${exLine}（共 -${st.exKcal} kcal）`,
           `🍽️ 飲食紀錄：`,
           mealLines.length ? mealLines.join('\n') : '• 尚未登錄餐食項目',
@@ -1625,6 +1719,18 @@
           { keys: ['50嵐', '紅茶拿鐵'], name: '50嵐 紅茶拿鐵', baseKcal: 135, p: 6.0, c: 8.5, f: 8.5, fullSugar: 55, vol: 720, wr: 0.85 },
           { keys: ['50嵐', '烏龍拿鐵'], name: '50嵐 重焙烏龍拿鐵', baseKcal: 135, p: 6.0, c: 8.5, f: 8.5, fullSugar: 55, vol: 720, wr: 0.85 },
           { keys: ['50嵐', '多多綠'], name: '50嵐 多多綠', baseKcal: 160, p: 2.0, c: 38, f: 0.5, fullSugar: 38, vol: 720, wr: 0.85 },
+          { keys: ['迷客夏', '娜杯紅茶拿鐵'], name: '迷客夏 娜杯紅茶拿鐵', baseKcal: 105, p: 5.5, c: 6.5, f: 6.5, fullSugar: 49, vol: 660, wr: 0.85 },
+          { keys: ['迷客夏', '大正紅茶拿鐵'], name: '迷客夏 大正紅茶拿鐵', baseKcal: 105, p: 5.5, c: 6.5, f: 6.5, fullSugar: 45, vol: 660, wr: 0.85 },
+          { keys: ['迷客夏', '伯爵紅茶拿鐵'], name: '迷客夏 伯爵紅茶拿鐵', baseKcal: 100, p: 5.5, c: 6.0, f: 6.0, fullSugar: 43, vol: 660, wr: 0.85 },
+          { keys: ['迷客夏', '琥珀烏龍拿鐵'], name: '迷客夏 琥珀烏龍拿鐵', baseKcal: 95, p: 5.0, c: 6.0, f: 6.0, fullSugar: 42, vol: 660, wr: 0.85 },
+          { keys: ['迷客夏', '焙香大麥拿鐵'], name: '迷客夏 焙香大麥拿鐵', baseKcal: 90, p: 5.0, c: 5.5, f: 5.5, fullSugar: 32, vol: 660, wr: 0.85 },
+          { keys: ['迷客夏', '娜杯'], name: '迷客夏 娜杯紅茶', baseKcal: 0, p: 0, c: 0, f: 0, fullSugar: 39, vol: 660, wr: 0.98 },
+          { keys: ['迷客夏', '蕎麥'], name: '迷客夏 輕纖蕎麥茶', baseKcal: 0, p: 0, c: 0, f: 0, fullSugar: 33, vol: 660, wr: 0.98 },
+          { keys: ['迷客夏', '柳丁'], name: '迷客夏 柳丁綠茶', baseKcal: 140, p: 1.0, c: 33, f: 0.2, fullSugar: 40, vol: 660, wr: 0.90 },
+          { keys: ['迷客夏', '甘蔗'], name: '迷客夏 白甘蔗青茶', baseKcal: 140, p: 0.5, c: 34, f: 0, fullSugar: 30, vol: 660, wr: 0.90 },
+          { keys: ['迷客夏', '珍珠鮮奶'], name: '迷客夏 珍珠鮮奶', baseKcal: 380, p: 9.0, c: 58, f: 11.5, fullSugar: 26, vol: 500, wr: 0.78 },
+          { keys: ['迷客夏', '仙草凍奶'], name: '迷客夏 嫩仙草凍奶', baseKcal: 180, p: 7.5, c: 16, f: 9.0, fullSugar: 55, vol: 500, wr: 0.82 },
+          { keys: ['迷客夏', '可可鮮奶'], name: '迷客夏 法芙娜可可鮮奶', baseKcal: 245, p: 9.0, c: 22, f: 13.0, fullSugar: 62, vol: 500, wr: 0.80 },
         ];
 
         const hit = catalog.find(item => item.keys.every(k => q.includes(k.toLowerCase())));
@@ -1669,6 +1775,173 @@
             </div>
           </div>
         `;
+      }
+
+      function estimateExerciseLocally(query) {
+        const q = query.trim();
+        if (!q) return null;
+        const day = ensureDay(state.activeDate);
+        const weight = Number(day.weight || state.settings.startWeight || 72.5);
+
+        // Extract duration in minutes (supports "40分", "1小時", "1.5小時", "30min")
+        let mins = 30;
+        const hrMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:小時|hr|hour)/i);
+        const minMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:分鐘?|min)/i);
+        if (hrMatch && minMatch) {
+          mins = parseFloat(hrMatch[1]) * 60 + parseFloat(minMatch[1]);
+        } else if (hrMatch) {
+          mins = parseFloat(hrMatch[1]) * 60;
+        } else if (minMatch) {
+          mins = parseFloat(minMatch[1]);
+        }
+
+        // METs lookup table for common workouts
+        const metTable = [
+          { keys: ['爬坡', '坡度'], met: 6.8, label: '爬坡快走' },
+          { keys: ['跳繩'], met: 10.0, label: '跳繩' },
+          { keys: ['跑步', '慢跑', '路跑'], met: 7.5, label: '慢跑' },
+          { keys: ['衝刺', '間歇', 'hiit', 'tabata'], met: 8.8, label: '高強度間歇訓練' },
+          { keys: ['飛輪', '腳踏車', '單車', '騎車'], met: 6.5, label: '飛輪／室內單車' },
+          { keys: ['滑步機', '交叉機', '橢圓機'], met: 6.0, label: '滑步機' },
+          { keys: ['登階', '爬樓梯'], met: 8.0, label: '登階機／爬樓梯' },
+          { keys: ['游泳'], met: 7.0, label: '游泳' },
+          { keys: ['排球'], met: 5.5, label: '排球訓練' },
+          { keys: ['羽球', '網球', '籃球'], met: 6.2, label: '球類運動' },
+          { keys: ['重訓', '深蹲', '硬舉', '臀腿', '啞鈴', '器械', '肌力', '核心'], met: 4.5, label: '重量訓練' },
+          { keys: ['跳舞', '有氧舞', 'zumba', '拳擊'], met: 6.5, label: '有氧舞蹈／拳擊' },
+          { keys: ['快走', '健走', '散步', '走路'], met: 4.3, label: '快走／健走' },
+          { keys: ['皮拉提斯', '核心'], met: 3.5, label: '皮拉提斯' },
+          { keys: ['瑜珈', '伸展', '拉筋'], met: 2.8, label: '瑜珈／伸展' },
+          { keys: ['有氧'], met: 6.2, label: '中強度有氧' },
+        ];
+
+        const hit = metTable.find(m => m.keys.some(k => q.toLowerCase().includes(k)));
+        let met = hit ? hit.met : 5.0;
+        // Adjust slightly if high incline mentioned (e.g., 坡度 10-15)
+        const incM = q.match(/坡度\s*(\d+)/);
+        if (incM && parseInt(incM[1], 10) >= 10) {
+          met = Math.max(met, 7.2);
+        }
+
+        const kcal = Math.max(10, Math.round(met * weight * (mins / 60)));
+        return {
+          name: q,
+          kcal,
+          mins: Math.round(mins),
+          met,
+          source: '依體重 ' + weight + ' kg 與 METs 公式估算',
+          tip: `以 ${Math.round(mins)} 分鐘（強度約 ${met} METs）計算，實際消耗會依心率與組間休息略有浮動。`
+        };
+      }
+
+      function renderAiExResultCard(res) {
+        state._lastAiExResult = res;
+        const box = document.getElementById('aiExResultBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${res.source}</span>
+                <strong class="text-sm text-white">${res.name}</strong>
+              </div>
+              <div class="mt-1 text-slate-300">
+                預估消耗 <strong class="text-amber-300">-${res.kcal} kcal</strong>
+              </div>
+              ${res.tip ? `<div class="mt-0.5 text-[11px] text-slate-400">💡 ${res.tip}</div>` : ''}
+            </div>
+            <button type="button" id="aiExAddNowBtn" class="rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-obsidian-950 hover:bg-amber-300">+ 加入今日運動消耗</button>
+          </div>
+        `;
+      }
+
+      async function calcExerciseWithAi() {
+        const query = (document.getElementById('aiExQueryInput').value || '').trim();
+        const box = document.getElementById('aiExResultBox');
+        if (!query) {
+          showToast('請輸入你做的運動與時間，例如「爬坡坡度12走40分鐘」');
+          return;
+        }
+        const day = ensureDay(state.activeDate);
+        const weight = Number(day.weight || state.settings.startWeight || 72.5);
+        const apiKey = (state.settings.geminiApiKey || '').trim();
+
+        if (apiKey) {
+          box.classList.remove('hidden');
+          box.innerHTML = `<span class="text-amber-300">✨ 正在用 Gemini AI 依體重 ${weight} kg 精算「${query}」消耗熱量...</span>`;
+          try {
+            const prompt = `使用者為 ${state.settings.age} 歲、體重 ${weight} kg，剛剛做了這項運動：「${query}」。請估算大約消耗的大卡數，只回傳嚴格 JSON 不要加 markdown 標記：{"name":"精簡運動名稱含時間","kcal":消耗整數大卡,"tip":"一句話恢復或補水建議"}`;
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              }
+            );
+            if (!resp.ok) throw new Error('API 錯誤 (' + resp.status + ')');
+            const data = await resp.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+            const m = rawText.match(/\{[\s\S]*\}/);
+            if (!m) throw new Error('無法解析回傳');
+            const parsed = JSON.parse(m[0]);
+            renderAiExResultCard({
+              name: parsed.name || query,
+              kcal: Math.max(10, Math.round(Number(parsed.kcal) || 0)),
+              source: 'Gemini AI 精算',
+              tip: parsed.tip || ''
+            });
+            showToast('AI 運動消耗估算完成！');
+            return;
+          } catch (err) {
+            // Fall back to METs estimator
+          }
+        }
+
+        const localRes = estimateExerciseLocally(query);
+        if (localRes) {
+          renderAiExResultCard(localRes);
+          showToast(`已依體重 ${weight} kg 估算出消耗 -${localRes.kcal} kcal`);
+        }
+      }
+
+      // Auto-import steps & workout from iPhone Shortcuts URL params (?steps=...&workout=...&burn=...)
+      function checkUrlFitnessSync() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const stepsParam = params.get('steps');
+          const burnParam = params.get('burn');
+          const workoutParam = params.get('workout');
+          let syncedParts = [];
+          const day = ensureDay(state.activeDate);
+
+          if (stepsParam !== null && !isNaN(parseInt(stepsParam, 10))) {
+            day.steps = Math.max(0, parseInt(stepsParam, 10));
+            syncedParts.push(`步數 ${day.steps.toLocaleString()} 步`);
+          }
+          if (burnParam !== null && parseInt(burnParam, 10) > 0) {
+            const burnVal = parseInt(burnParam, 10);
+            const wName = (workoutParam || 'Apple 健身 App 同步運動').trim();
+            day.entries.push({
+              id: 'sync_' + Date.now(),
+              category: '運動',
+              name: wName,
+              kcal: burnVal,
+              p: 0, c: 0, f: 0
+            });
+            syncedParts.push(`${wName} (-${burnVal} kcal)`);
+          }
+
+          if (syncedParts.length) {
+            saveState();
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            setTimeout(() => showToast('已從健身 App 同步：' + syncedParts.join('、')), 350);
+          }
+        } catch (e) {
+          // Ignore URL parse errors
+        }
       }
 
       async function lookupDrinkWithAi() {
@@ -1897,6 +2170,18 @@
         document.getElementById('liveWaterTarget').textContent = ` / ${s.waterGoal}ml`;
         document.getElementById('liveWaterPct').textContent = `${wPct}%`;
 
+        // Steps progress
+        const stepsVal = day.steps || 0;
+        const stepsGoal = s.stepsGoal || 8000;
+        const stepsPct = stepsGoal > 0 ? Math.round((stepsVal / stepsGoal) * 100) : 0;
+        const stepsInputEl = document.getElementById('dailyStepsInput');
+        if (stepsInputEl && document.activeElement !== stepsInputEl) {
+          stepsInputEl.value = stepsVal;
+        }
+        document.getElementById('stepsGoalLabel').textContent = stepsGoal.toLocaleString();
+        document.getElementById('stepsPctBadge').textContent = `${stepsPct}%`;
+        document.getElementById('liveStepsBar').style.width = `${Math.min(100, stepsPct)}%`;
+
         // Pending photo badge
         const photoBadge = document.getElementById('attachedPhotoBadge');
         if (state.pendingPhotoDataUrl) {
@@ -1919,6 +2204,91 @@
         toggleMacroInputsVisibility(state.selectedMeal === '運動');
 
         // Drink preset tabs & buttons
+        // AI Manual Exercise Calculator
+        document.getElementById('aiExCalcBtn').addEventListener('click', calcExerciseWithAi);
+        document.getElementById('aiExQueryInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            calcExerciseWithAi();
+          }
+        });
+        document.getElementById('copyAiExPromptBtn').addEventListener('click', () => {
+          const day = ensureDay(state.activeDate);
+          const w = day.weight || state.settings.startWeight;
+          const q = (document.getElementById('aiExQueryInput').value || '').trim() || '爬坡快走 40 分鐘';
+          const txt = `我目前 ${state.settings.age} 歲、體重 ${w} kg，剛做了「${q}」，請幫我估算大約消耗多少大卡（kcal），並給我一句簡單的運動後補水或飲食建議。`;
+          copyTextToClipboard(txt, '已複製 AI 運動估算指令！');
+        });
+        document.getElementById('aiExResultBox').addEventListener('click', (e) => {
+          if (e.target.closest('#aiExAddNowBtn') && state._lastAiExResult) {
+            const res = state._lastAiExResult;
+            addEntryToActiveDay({ category: '運動', name: res.name, kcal: res.kcal, p: 0, c: 0, f: 0 });
+            document.getElementById('aiExQueryInput').value = '';
+            document.getElementById('aiExResultBox').classList.add('hidden');
+            showToast(`已加入運動消耗：${res.name} (-${res.kcal} kcal)`);
+          }
+        });
+
+        // Steps input & quick buttons
+        document.getElementById('dailyStepsInput').addEventListener('change', (e) => {
+          const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+          const day = ensureDay(state.activeDate);
+          day.steps = val;
+          saveState();
+          renderAll();
+          showToast(`已更新今日步數：${val.toLocaleString()} 步`);
+        });
+        document.querySelectorAll('.steps-quick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.stepsDelta, 10) || 0;
+            const day = ensureDay(state.activeDate);
+            day.steps = Math.max(0, (day.steps || 0) + delta);
+            saveState();
+            renderAll();
+            showToast(`今日步數 +${delta.toLocaleString()} 步`);
+          });
+        });
+        document.getElementById('syncStepsBurnBtn').addEventListener('click', () => {
+          const day = ensureDay(state.activeDate);
+          const steps = day.steps || 0;
+          if (steps < 500) {
+            showToast('請先輸入今日步數（至少 500 步）再換算');
+            return;
+          }
+          // Conservative walking burn estimate: ~0.04 kcal per step at ~72.5kg
+          const w = Number(day.weight || state.settings.startWeight || 72.5);
+          const burn = Math.round(steps * 0.04 * (w / 70));
+          addEntryToActiveDay({ category: '運動', name: `日常步行紀錄 (${steps.toLocaleString()} 步)`, kcal: burn, p: 0, c: 0, f: 0 });
+          showToast(`已將 ${steps.toLocaleString()} 步換算消耗 -${burn} kcal 加入紀錄`);
+        });
+
+        // Fitness Sync Modal
+        document.getElementById('openFitnessSyncBtn').addEventListener('click', () => {
+          const base = (window.location.href && window.location.href.startsWith('http'))
+            ? window.location.href.split('?')[0]
+            : 'https://xinning-design.github.io/fat-loss-app/';
+          document.getElementById('syncUrlTemplateText').textContent = `${base}?steps=[步數]&workout=Apple健身同步&burn=[動態能量]`;
+          const m = document.getElementById('fitnessSyncModal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        });
+        document.getElementById('closeFitnessSyncBtn').addEventListener('click', () => {
+          const m = document.getElementById('fitnessSyncModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+        document.getElementById('fitnessSyncModal').addEventListener('click', (e) => {
+          if (e.target.id === 'fitnessSyncModal') {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('copySyncUrlBtn').addEventListener('click', () => {
+          const txt = document.getElementById('syncUrlTemplateText').textContent;
+          copyTextToClipboard(txt, '已複製 iPhone 捷徑同步網址模板！');
+        });
+
         document.getElementById('aiDrinkLookupBtn').addEventListener('click', lookupDrinkWithAi);
         document.getElementById('aiDrinkQueryInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -2429,7 +2799,7 @@
         });
 
         document.getElementById('cardDateTitle').textContent = `${formatDateDot(state.activeDate)} 每日飲食營養紀錄`;
-        document.getElementById('cardSubMeta').textContent = `體重 ${day.weight || s.startWeight} kg • 階段目標 ${s.stageWeight} kg`;
+        document.getElementById('cardSubMeta').textContent = `體重 ${day.weight || s.startWeight} kg • 步數 ${(day.steps || 0).toLocaleString()} 步 • 目標 ${s.stageWeight} kg`;
         document.getElementById('cardCountdownPill').textContent = daysLeft >= 0 ? `倒數 ${daysLeft} 天` : '已達目標日';
 
         document.getElementById('cardTotalKcal').textContent = `${st.foodKcal.toLocaleString()} kcal`;
@@ -3151,6 +3521,7 @@
 
       // Init
       loadState();
+      checkUrlFitnessSync();
       bindEvents();
       updateVisualEstimatePreview();
       updateDrinkPreview();
