@@ -14,40 +14,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <!-- iPhone Apple Health / Fitness Shortcut Sync Guide Modal -->
-  <div id="fitnessSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-obsidian-600 bg-obsidian-900 p-5 shadow-2xl sm:p-6">
-      <div class="flex items-center justify-between border-b border-obsidian-700 pb-3">
-        <h2 class="flex items-center gap-2 text-base font-bold text-white">
-          <i data-lucide="activity" class="h-5 w-5 text-emerald-400"></i>
-          <span>連結 iPhone「健康／健身」App 教學</span>
-        </h2>
-        <button id="closeFitnessSyncBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-obsidian-800 hover:text-white">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
-      </div>
-      <div class="mt-4 space-y-3 text-xs leading-relaxed text-slate-300">
-        <p class="rounded-xl border border-obsidian-700 bg-obsidian-950/70 p-3 text-slate-300">
-          因為 iPhone 瀏覽器基於隱私保護不能直接讀取 Apple 健康資料，但本頁面已內建<strong class="text-emerald-300">「網址參數自動匯入」</strong>功能，只要在 iPhone 內建的<strong>「捷徑」App</strong> 設一次，以後點一下捷徑就能自動把今日步數與運動消耗傳進來！
-        </p>
-        <ol class="list-decimal space-y-2 pl-5 text-slate-200">
-          <li>打開 iPhone 內建的 <strong>「捷徑 (Shortcuts)」</strong> App → 點右上角 <strong>「+」</strong> 新增捷徑（取名「同步減脂數據」）。</li>
-          <li>加入動作 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「步數」</strong> → 過濾條件選「開始日期是今天」→ 計算方式選「總和」。</li>
-          <li>（選用）再加一個 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「動態能量」</strong>（今日總運動消耗 kcal）。</li>
-          <li>加入動作 <strong>「URL」</strong>，貼上下方模板並把「步數／消耗」變數插進去，最後加一個 <strong>「打開 URL」</strong> 動作即完成！</li>
-        </ol>
-        <div class="rounded-xl border border-emerald-500/30 bg-obsidian-950 p-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-emerald-300">你的專屬同步網址模板</span>
-            <button id="copySyncUrlBtn" type="button" class="rounded-md bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30">複製模板</button>
-          </div>
-          <code id="syncUrlTemplateText" class="mt-1.5 block break-all font-mono text-[11px] text-sky-300"></code>
-        </div>
-        <p class="text-[11px] text-slate-400">💡 範例：網址帶入 <code>?steps=8500&amp;workout=Apple健身同步&amp;burn=320</code> 時，打開頁面會自動幫你填好 8,500 步並紀錄一筆 -320 kcal 運動！</p>
-      </div>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -119,7 +85,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-emerald-400/90">
-            <span>FAT-LOSS DECISION JOURNAL</span>
+            <span>FAT-LOSS DECISION JOURNAL</span><span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">v6</span>
             <span class="text-slate-600">•</span>
             <span id="headerDateLabel">2026/11/27</span>
           </div>
@@ -302,6 +268,71 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Prominent Exercise AI Estimator & Steps Sync Card -->
+      <section class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+              <i data-lucide="flame" class="h-4 w-4 text-amber-400"></i>
+              <span>運動 AI 消耗估算與步數同步</span>
+            </h3>
+            <p class="mt-0.5 text-xs text-slate-400">直接輸入你做的運動與時間即可換算消耗大卡，或連結 iPhone 健身 App 同步步數</p>
+          </div>
+        </div>
+        <!-- NEW: Manual Exercise AI Calorie Estimator -->
+        <div class="rounded-xl border border-amber-500/35 bg-obsidian-950/70 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+              <span>手動描述運動 → AI 估算消耗熱量</span>
+            </span>
+            <button id="copyAiExPromptBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20">複製 AI 算運動指令</button>
+          </div>
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input id="aiExQueryInput" type="text" placeholder="輸入你做的運動與時間（例：爬坡坡度12速度4.5走40分鐘、排球練球60分鐘、滑步機30分）" class="flex-1 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+            <button id="aiExCalcBtn" type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-obsidian-950 transition hover:bg-amber-300">
+              <i data-lucide="calculator" class="h-3.5 w-3.5"></i>
+              <span>AI 估算消耗</span>
+            </button>
+          </div>
+          <div id="aiExResultBox" class="mt-2.5 hidden rounded-xl border border-obsidian-700 bg-obsidian-900/90 p-3 text-xs"></div>
+        </div>
+
+        <!-- NEW: Daily Steps & Apple Fitness / Health App Sync Card -->
+        <div class="rounded-xl border border-emerald-500/30 bg-obsidian-800/60 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-bold text-white">
+                <i data-lucide="footprints" class="h-4 w-4 text-emerald-400"></i>
+                <span>今日步數與健身 App 同步</span>
+              </div>
+              <p class="mt-0.5 text-[11px] text-slate-400">支援透過 iPhone「捷徑」一鍵匯入 Apple 健康／健身 App 的步數與運動消耗</p>
+            </div>
+            <button id="openFitnessSyncBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+              <i data-lucide="link" class="h-3.5 w-3.5"></i>
+              <span>連結 iPhone 健身 App</span>
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <input id="dailyStepsInput" type="number" min="0" step="100" placeholder="0" class="w-24 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-1.5 text-sm font-bold text-emerald-300 outline-none focus:border-emerald-500" />
+              <span class="text-xs text-slate-400">/ <span id="stepsGoalLabel">8,000</span> 步</span>
+              <span id="stepsPctBadge" class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">0%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-steps-delta="1000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+1,000 步</button>
+              <button type="button" data-steps-delta="2000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+2,000 步</button>
+              <button id="syncStepsBurnBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20">換算日常步行消耗</button>
+            </div>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-obsidian-900">
+            <div id="liveStepsBar" class="progress-bar-fill h-full rounded-full bg-emerald-400" style="width: 0%"></div>
+          </div>
+        </div>
+
       </section>
 
       <!-- NEW: Photo Recognition & AI Nutrition Estimator -->
@@ -596,58 +627,6 @@
           </div>
           <div id="exerciseButtonsGrid" class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <!-- Rendered by JS -->
-          </div>
-        </div>
-
-        <!-- NEW: Manual Exercise AI Calorie Estimator -->
-        <div class="mt-4 rounded-xl border border-amber-500/35 bg-obsidian-950/70 p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-              <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-              <span>手動描述運動 → AI 估算消耗熱量</span>
-            </span>
-            <button id="copyAiExPromptBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20">複製 AI 算運動指令</button>
-          </div>
-          <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-            <input id="aiExQueryInput" type="text" placeholder="輸入你做的運動與時間（例：爬坡坡度12速度4.5走40分鐘、排球練球60分鐘、滑步機30分）" class="flex-1 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400" />
-            <button id="aiExCalcBtn" type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-obsidian-950 transition hover:bg-amber-300">
-              <i data-lucide="calculator" class="h-3.5 w-3.5"></i>
-              <span>AI 估算消耗</span>
-            </button>
-          </div>
-          <div id="aiExResultBox" class="mt-2.5 hidden rounded-xl border border-obsidian-700 bg-obsidian-900/90 p-3 text-xs"></div>
-        </div>
-
-        <!-- NEW: Daily Steps & Apple Fitness / Health App Sync Card -->
-        <div class="mt-4 rounded-xl border border-emerald-500/30 bg-obsidian-800/60 p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 text-xs font-bold text-white">
-                <i data-lucide="footprints" class="h-4 w-4 text-emerald-400"></i>
-                <span>今日步數與健身 App 同步</span>
-              </div>
-              <p class="mt-0.5 text-[11px] text-slate-400">支援透過 iPhone「捷徑」一鍵匯入 Apple 健康／健身 App 的步數與運動消耗</p>
-            </div>
-            <button id="openFitnessSyncBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
-              <i data-lucide="link" class="h-3.5 w-3.5"></i>
-              <span>連結 iPhone 健身 App</span>
-            </button>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <input id="dailyStepsInput" type="number" min="0" step="100" placeholder="0" class="w-24 rounded-lg border border-obsidian-600 bg-obsidian-900 px-3 py-1.5 text-sm font-bold text-emerald-300 outline-none focus:border-emerald-500" />
-              <span class="text-xs text-slate-400">/ <span id="stepsGoalLabel">8,000</span> 步</span>
-              <span id="stepsPctBadge" class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">0%</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-steps-delta="1000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+1,000 步</button>
-              <button type="button" data-steps-delta="2000" class="steps-quick-btn rounded-lg border border-obsidian-600 bg-obsidian-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">+2,000 步</button>
-              <button id="syncStepsBurnBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20">換算日常步行消耗</button>
-            </div>
-          </div>
-          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-obsidian-900">
-            <div id="liveStepsBar" class="progress-bar-fill h-full rounded-full bg-emerald-400" style="width: 0%"></div>
           </div>
         </div>
 
@@ -1205,6 +1184,40 @@
           <button type="submit" class="rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-obsidian-950 hover:bg-emerald-400">儲存設定</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- iPhone Apple Health / Fitness Shortcut Sync Guide Modal -->
+  <div id="fitnessSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-obsidian-600 bg-obsidian-900 p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between border-b border-obsidian-700 pb-3">
+        <h2 class="flex items-center gap-2 text-base font-bold text-white">
+          <i data-lucide="activity" class="h-5 w-5 text-emerald-400"></i>
+          <span>連結 iPhone「健康／健身」App 教學</span>
+        </h2>
+        <button id="closeFitnessSyncBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-obsidian-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs leading-relaxed text-slate-300">
+        <p class="rounded-xl border border-obsidian-700 bg-obsidian-950/70 p-3 text-slate-300">
+          因為 iPhone 瀏覽器基於隱私保護不能直接讀取 Apple 健康資料，但本頁面已內建<strong class="text-emerald-300">「網址參數自動匯入」</strong>功能，只要在 iPhone 內建的<strong>「捷徑」App</strong> 設一次，以後點一下捷徑就能自動把今日步數與運動消耗傳進來！
+        </p>
+        <ol class="list-decimal space-y-2 pl-5 text-slate-200">
+          <li>打開 iPhone 內建的 <strong>「捷徑 (Shortcuts)」</strong> App → 點右上角 <strong>「+」</strong> 新增捷徑（取名「同步減脂數據」）。</li>
+          <li>加入動作 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「步數」</strong> → 過濾條件選「開始日期是今天」→ 計算方式選「總和」。</li>
+          <li>（選用）再加一個 <strong>「尋找健康樣本」</strong> → 類型選 <strong>「動態能量」</strong>（今日總運動消耗 kcal）。</li>
+          <li>加入動作 <strong>「URL」</strong>，貼上下方模板並把「步數／消耗」變數插進去，最後加一個 <strong>「打開 URL」</strong> 動作即完成！</li>
+        </ol>
+        <div class="rounded-xl border border-emerald-500/30 bg-obsidian-950 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-emerald-300">你的專屬同步網址模板</span>
+            <button id="copySyncUrlBtn" type="button" class="rounded-md bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30">複製模板</button>
+          </div>
+          <code id="syncUrlTemplateText" class="mt-1.5 block break-all font-mono text-[11px] text-sky-300"></code>
+        </div>
+        <p class="text-[11px] text-slate-400">💡 範例：網址帶入 <code>?steps=8500&amp;workout=Apple健身同步&amp;burn=320</code> 時，打開頁面會自動幫你填好 8,500 步並紀錄一筆 -320 kcal 運動！</p>
+      </div>
     </div>
   </div>
 
@@ -2204,118 +2217,6 @@
         toggleMacroInputsVisibility(state.selectedMeal === '運動');
 
         // Drink preset tabs & buttons
-        // AI Manual Exercise Calculator
-        document.getElementById('aiExCalcBtn').addEventListener('click', calcExerciseWithAi);
-        document.getElementById('aiExQueryInput').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            calcExerciseWithAi();
-          }
-        });
-        document.getElementById('copyAiExPromptBtn').addEventListener('click', () => {
-          const day = ensureDay(state.activeDate);
-          const w = day.weight || state.settings.startWeight;
-          const q = (document.getElementById('aiExQueryInput').value || '').trim() || '爬坡快走 40 分鐘';
-          const txt = `我目前 ${state.settings.age} 歲、體重 ${w} kg，剛做了「${q}」，請幫我估算大約消耗多少大卡（kcal），並給我一句簡單的運動後補水或飲食建議。`;
-          copyTextToClipboard(txt, '已複製 AI 運動估算指令！');
-        });
-        document.getElementById('aiExResultBox').addEventListener('click', (e) => {
-          if (e.target.closest('#aiExAddNowBtn') && state._lastAiExResult) {
-            const res = state._lastAiExResult;
-            addEntryToActiveDay({ category: '運動', name: res.name, kcal: res.kcal, p: 0, c: 0, f: 0 });
-            document.getElementById('aiExQueryInput').value = '';
-            document.getElementById('aiExResultBox').classList.add('hidden');
-            showToast(`已加入運動消耗：${res.name} (-${res.kcal} kcal)`);
-          }
-        });
-
-        // Steps input & quick buttons
-        document.getElementById('dailyStepsInput').addEventListener('change', (e) => {
-          const val = Math.max(0, parseInt(e.target.value, 10) || 0);
-          const day = ensureDay(state.activeDate);
-          day.steps = val;
-          saveState();
-          renderAll();
-          showToast(`已更新今日步數：${val.toLocaleString()} 步`);
-        });
-        document.querySelectorAll('.steps-quick-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const delta = parseInt(btn.dataset.stepsDelta, 10) || 0;
-            const day = ensureDay(state.activeDate);
-            day.steps = Math.max(0, (day.steps || 0) + delta);
-            saveState();
-            renderAll();
-            showToast(`今日步數 +${delta.toLocaleString()} 步`);
-          });
-        });
-        document.getElementById('syncStepsBurnBtn').addEventListener('click', () => {
-          const day = ensureDay(state.activeDate);
-          const steps = day.steps || 0;
-          if (steps < 500) {
-            showToast('請先輸入今日步數（至少 500 步）再換算');
-            return;
-          }
-          // Conservative walking burn estimate: ~0.04 kcal per step at ~72.5kg
-          const w = Number(day.weight || state.settings.startWeight || 72.5);
-          const burn = Math.round(steps * 0.04 * (w / 70));
-          addEntryToActiveDay({ category: '運動', name: `日常步行紀錄 (${steps.toLocaleString()} 步)`, kcal: burn, p: 0, c: 0, f: 0 });
-          showToast(`已將 ${steps.toLocaleString()} 步換算消耗 -${burn} kcal 加入紀錄`);
-        });
-
-        // Fitness Sync Modal
-        document.getElementById('openFitnessSyncBtn').addEventListener('click', () => {
-          const base = (window.location.href && window.location.href.startsWith('http'))
-            ? window.location.href.split('?')[0]
-            : 'https://xinning-design.github.io/fat-loss-app/';
-          document.getElementById('syncUrlTemplateText').textContent = `${base}?steps=[步數]&workout=Apple健身同步&burn=[動態能量]`;
-          const m = document.getElementById('fitnessSyncModal');
-          m.classList.remove('hidden');
-          m.classList.add('flex');
-          if (window.lucide) lucide.createIcons();
-        });
-        document.getElementById('closeFitnessSyncBtn').addEventListener('click', () => {
-          const m = document.getElementById('fitnessSyncModal');
-          m.classList.add('hidden');
-          m.classList.remove('flex');
-        });
-        document.getElementById('fitnessSyncModal').addEventListener('click', (e) => {
-          if (e.target.id === 'fitnessSyncModal') {
-            e.target.classList.add('hidden');
-            e.target.classList.remove('flex');
-          }
-        });
-        document.getElementById('copySyncUrlBtn').addEventListener('click', () => {
-          const txt = document.getElementById('syncUrlTemplateText').textContent;
-          copyTextToClipboard(txt, '已複製 iPhone 捷徑同步網址模板！');
-        });
-
-        document.getElementById('aiDrinkLookupBtn').addEventListener('click', lookupDrinkWithAi);
-        document.getElementById('aiDrinkQueryInput').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            lookupDrinkWithAi();
-          }
-        });
-        document.getElementById('copyAiDrinkPromptBtn').addEventListener('click', () => {
-          const q = (document.getElementById('aiDrinkQueryInput').value || '').trim() || '可不可 熟成歐蕾 微糖 大杯';
-          const txt = `請幫我查詢台灣手搖飲「${q}」的官方熱量、蛋白質、碳水/糖分、脂肪與有效水分(ml)，最後用這一行格式總結方便我貼回儀表板：\n品名｜總熱量kcal｜蛋白質g｜碳水g｜脂肪g`;
-          copyTextToClipboard(txt, `已複製「${q}」AI 查詢指令！`);
-        });
-        document.getElementById('aiDrinkResultBox').addEventListener('click', (e) => {
-          const res = state._lastAiDrinkResult;
-          if (!res) return;
-          if (e.target.closest('#aiDrinkAddNowBtn')) {
-            addEntryToActiveDay({ category: '飲料', name: res.name, kcal: res.kcal, p: res.p, c: res.c, f: res.f, waterMl: res.waterMl });
-            showToast(`已加入今日紀錄：${res.name}（水分 +${res.waterMl} ml）`);
-          } else if (e.target.closest('#aiDrinkSaveFavBtn')) {
-            state.customDrinks.push({ id: 'cdr_' + Date.now(), name: res.name, kcal: res.kcal, p: res.p, c: res.c, f: res.f, waterMl: res.waterMl });
-            state.selectedDrinkTab = 'custom';
-            saveState();
-            renderLoggerTab();
-            showToast(`已存為「我的常用飲料」：${res.name}`);
-          }
-        });
-
         document.querySelectorAll('.drink-tab-btn').forEach(btn => {
           const active = btn.dataset.drinkTab === state.selectedDrinkTab;
           btn.className = active
@@ -3111,6 +3012,118 @@
         });
 
         // Visual Estimator controls
+        // AI Manual Exercise Calculator
+        document.getElementById('aiExCalcBtn').addEventListener('click', calcExerciseWithAi);
+        document.getElementById('aiExQueryInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            calcExerciseWithAi();
+          }
+        });
+        document.getElementById('copyAiExPromptBtn').addEventListener('click', () => {
+          const day = ensureDay(state.activeDate);
+          const w = day.weight || state.settings.startWeight;
+          const q = (document.getElementById('aiExQueryInput').value || '').trim() || '爬坡快走 40 分鐘';
+          const txt = `我目前 ${state.settings.age} 歲、體重 ${w} kg，剛做了「${q}」，請幫我估算大約消耗多少大卡（kcal），並給我一句簡單的運動後補水或飲食建議。`;
+          copyTextToClipboard(txt, '已複製 AI 運動估算指令！');
+        });
+        document.getElementById('aiExResultBox').addEventListener('click', (e) => {
+          if (e.target.closest('#aiExAddNowBtn') && state._lastAiExResult) {
+            const res = state._lastAiExResult;
+            addEntryToActiveDay({ category: '運動', name: res.name, kcal: res.kcal, p: 0, c: 0, f: 0 });
+            document.getElementById('aiExQueryInput').value = '';
+            document.getElementById('aiExResultBox').classList.add('hidden');
+            showToast(`已加入運動消耗：${res.name} (-${res.kcal} kcal)`);
+          }
+        });
+
+        // Steps input & quick buttons
+        document.getElementById('dailyStepsInput').addEventListener('change', (e) => {
+          const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+          const day = ensureDay(state.activeDate);
+          day.steps = val;
+          saveState();
+          renderAll();
+          showToast(`已更新今日步數：${val.toLocaleString()} 步`);
+        });
+        document.querySelectorAll('.steps-quick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.stepsDelta, 10) || 0;
+            const day = ensureDay(state.activeDate);
+            day.steps = Math.max(0, (day.steps || 0) + delta);
+            saveState();
+            renderAll();
+            showToast(`今日步數 +${delta.toLocaleString()} 步`);
+          });
+        });
+        document.getElementById('syncStepsBurnBtn').addEventListener('click', () => {
+          const day = ensureDay(state.activeDate);
+          const steps = day.steps || 0;
+          if (steps < 500) {
+            showToast('請先輸入今日步數（至少 500 步）再換算');
+            return;
+          }
+          // Conservative walking burn estimate: ~0.04 kcal per step at ~72.5kg
+          const w = Number(day.weight || state.settings.startWeight || 72.5);
+          const burn = Math.round(steps * 0.04 * (w / 70));
+          addEntryToActiveDay({ category: '運動', name: `日常步行紀錄 (${steps.toLocaleString()} 步)`, kcal: burn, p: 0, c: 0, f: 0 });
+          showToast(`已將 ${steps.toLocaleString()} 步換算消耗 -${burn} kcal 加入紀錄`);
+        });
+
+        // Fitness Sync Modal
+        document.getElementById('openFitnessSyncBtn').addEventListener('click', () => {
+          const base = (window.location.href && window.location.href.startsWith('http'))
+            ? window.location.href.split('?')[0]
+            : 'https://xinning-design.github.io/fat-loss-app/';
+          document.getElementById('syncUrlTemplateText').textContent = `${base}?steps=[步數]&workout=Apple健身同步&burn=[動態能量]`;
+          const m = document.getElementById('fitnessSyncModal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        });
+        document.getElementById('closeFitnessSyncBtn').addEventListener('click', () => {
+          const m = document.getElementById('fitnessSyncModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+        document.getElementById('fitnessSyncModal').addEventListener('click', (e) => {
+          if (e.target.id === 'fitnessSyncModal') {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('copySyncUrlBtn').addEventListener('click', () => {
+          const txt = document.getElementById('syncUrlTemplateText').textContent;
+          copyTextToClipboard(txt, '已複製 iPhone 捷徑同步網址模板！');
+        });
+
+        document.getElementById('aiDrinkLookupBtn').addEventListener('click', lookupDrinkWithAi);
+        document.getElementById('aiDrinkQueryInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            lookupDrinkWithAi();
+          }
+        });
+        document.getElementById('copyAiDrinkPromptBtn').addEventListener('click', () => {
+          const q = (document.getElementById('aiDrinkQueryInput').value || '').trim() || '可不可 熟成歐蕾 微糖 大杯';
+          const txt = `請幫我查詢台灣手搖飲「${q}」的官方熱量、蛋白質、碳水/糖分、脂肪與有效水分(ml)，最後用這一行格式總結方便我貼回儀表板：\n品名｜總熱量kcal｜蛋白質g｜碳水g｜脂肪g`;
+          copyTextToClipboard(txt, `已複製「${q}」AI 查詢指令！`);
+        });
+        document.getElementById('aiDrinkResultBox').addEventListener('click', (e) => {
+          const res = state._lastAiDrinkResult;
+          if (!res) return;
+          if (e.target.closest('#aiDrinkAddNowBtn')) {
+            addEntryToActiveDay({ category: '飲料', name: res.name, kcal: res.kcal, p: res.p, c: res.c, f: res.f, waterMl: res.waterMl });
+            showToast(`已加入今日紀錄：${res.name}（水分 +${res.waterMl} ml）`);
+          } else if (e.target.closest('#aiDrinkSaveFavBtn')) {
+            state.customDrinks.push({ id: 'cdr_' + Date.now(), name: res.name, kcal: res.kcal, p: res.p, c: res.c, f: res.f, waterMl: res.waterMl });
+            state.selectedDrinkTab = 'custom';
+            saveState();
+            renderLoggerTab();
+            showToast(`已存為「我的常用飲料」：${res.name}`);
+          }
+        });
+
         document.querySelectorAll('.drink-tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.selectedDrinkTab = btn.dataset.drinkTab;
